@@ -15,7 +15,7 @@ GNU General Public License version 3 (GPLv3)
 
 With the controller UI on, the top face button (Y on Xbox) opens your target's menu. With no target, it does nothing. Gamepad Defaults Key Modifier gives it something to do then.
 
-[![Support me on Ko-fi](https://images.weserv.nl/?url=storage.ko-fi.com/cdn/kofi5.png&h=36)](https://ko-fi.com/artisangw)
+[![Support me on Ko-fi](https://raw.githubusercontent.com/ArtisanGW/assets/main/kofi-button.png)](https://ko-fi.com/artisangw)
 
 What Y does with no target, your pick:
 - Off: nothing, as the game does (the default)
