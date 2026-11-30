@@ -4,7 +4,7 @@
 ## Author: Artisan
 ## Version: @project-version@
 ## SavedVariables: GamepadDefaultsKeyModifierDB
-## Category: Gamepad
+## Category: Unreleased Gamepad
 ## IconTexture: Interface\AddOns\GamepadDefaultsKeyModifier\Code\Media\icon-64.png
 
 Code/GamepadDefaultsKeyModifier.lua
