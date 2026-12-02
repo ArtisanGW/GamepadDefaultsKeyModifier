@@ -30,8 +30,8 @@ local gameIcon            -- the game's texture on Y (its SpecialActionIcon)
 local gameIconAlpha       -- its alpha before we faded it
 local actionIcon          -- our texture, on top of it, cut round as the game's icons are
 
--- The game's icon on Y, or nil without the controller UI's bar.
-local function findGameIcon()
+-- The game's Y button and its icon, or nil without the controller UI's bar.
+local function findYButtonAndIcon()
     local pageUnit = FaceTopButton.GamePageUnit()
     local actionBars = pageUnit and pageUnit.actionBars
     local button = actionBars and actionBars.topBar and actionBars.topBar.Right
@@ -89,7 +89,7 @@ end
 
 function YButtonIcon.Start()
     if actionIcon then return end
-    local button, foundIcon = findGameIcon()
+    local button, foundIcon = findYButtonAndIcon()
     if not (button and foundIcon) then return end
     gameIcon, gameIconAlpha = foundIcon, foundIcon:GetAlpha()
 
@@ -102,17 +102,7 @@ function YButtonIcon.Start()
     for _, methodName in ipairs({ "SetAtlas", "SetTexture", "SetColorTexture" }) do
         hooksecurefunc(gameIcon, methodName, YButtonIcon.Refresh)
     end
-    local bindingManager = FaceTopButton.GameBindingManager()
-    if bindingManager then
-        for _, methodName in ipairs(FaceTopButton.GAME_KEY_METHODS) do
-            if type(bindingManager[methodName]) == "function" then
-                hooksecurefunc(bindingManager, methodName, YButtonIcon.Refresh)
-            end
-        end
-    end
-    local pageUnit = FaceTopButton.GamePageUnit()
-    if pageUnit and type(pageUnit.SetActiveActionBar) == "function" then
-        hooksecurefunc(pageUnit, "SetActiveActionBar", YButtonIcon.Refresh)
-    end
+    FaceTopButton.HookGameKeyChanges(YButtonIcon.Refresh)
+    FaceTopButton.HookActiveBarChanges(YButtonIcon.Refresh)
     YButtonIcon.Refresh()
 end

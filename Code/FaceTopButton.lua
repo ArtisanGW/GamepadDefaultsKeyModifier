@@ -136,20 +136,23 @@ end
 -- The game's methods that change its controller keys (InputBindingManager.lua).
 FaceTopButton.GAME_KEY_METHODS = { "AddBindingSet", "RemoveSet", "ClearBindings" }
 
-local function hookGameKeyChanges()
+-- Runs afterChange after each of them (a post-hook). YButtonIcon.lua uses it too.
+function FaceTopButton.HookGameKeyChanges(afterChange)
     local bindingManager = FaceTopButton.GameBindingManager()
     if not bindingManager then return end
     for _, methodName in ipairs(FaceTopButton.GAME_KEY_METHODS) do
         if type(bindingManager[methodName]) == "function" then
-            hooksecurefunc(bindingManager, methodName, afterGameKeysChanged)
+            hooksecurefunc(bindingManager, methodName, afterChange)
         end
     end
 end
 
-local function hookActiveBarChanges()
+-- Runs afterChange each time the game changes the bar under the face buttons
+-- (a post-hook on SetActiveActionBar). YButtonIcon.lua uses it too.
+function FaceTopButton.HookActiveBarChanges(afterChange)
     local pageUnit = FaceTopButton.GamePageUnit()
     if pageUnit and type(pageUnit.SetActiveActionBar) == "function" then
-        hooksecurefunc(pageUnit, "SetActiveActionBar", afterActiveBarChanged)
+        hooksecurefunc(pageUnit, "SetActiveActionBar", afterChange)
     end
 end
 
@@ -163,6 +166,6 @@ function FaceTopButton.Start()
     bindingFrame:SetAttribute("_onattributechanged", UPDATE_BINDING_SNIPPET)
     -- Secure code sets "state-ybutton", in combat too: "game" with a target or in combat.
     RegisterStateDriver(bindingFrame, "ybutton", "[combat][@target,exists] game; free")
-    hookGameKeyChanges()
-    hookActiveBarChanges()
+    FaceTopButton.HookGameKeyChanges(afterGameKeysChanged)
+    FaceTopButton.HookActiveBarChanges(afterActiveBarChanged)
 end
