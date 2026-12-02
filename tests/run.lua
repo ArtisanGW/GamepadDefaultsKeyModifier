@@ -127,10 +127,20 @@ local function boot(options)
         end,
         CreateSliderOptions = function() return {} end,
         CreateSlider = function() return {} end,
+        -- SettingsGroup.lua: the page goes under its system's row
+        RegisterVerticalLayoutSubcategory = function(row, name)
+            local category, layout = Settings.RegisterVerticalLayoutCategory(name)
+            category.row = row
+            return category, layout
+        end,
+        RegisterInitializer = function() end,
         RegisterAddOnCategory = function() end,
     }
-    for _, file in ipairs({ "Code/GamepadDefaultsKeyModifier.lua", "Code/FaceTopButton.lua", "Code/YButtonIcon.lua" }) do
-        assert(loadfile(file))("GamepadDefaultsKeyModifier")
+    _G.ArtisanSettingsGroups = nil
+    _G.CreateSettingsButtonInitializer = function(name, buttonText, buttonClick) return { name = name, buttonText = buttonText, buttonClick = buttonClick } end
+    local namespace = {}
+    for _, file in ipairs({ "Code/SettingsGroup.lua", "Code/GamepadDefaultsKeyModifier.lua", "Code/FaceTopButton.lua", "Code/YButtonIcon.lua" }) do
+        assert(loadfile(file))("GamepadDefaultsKeyModifier", namespace)
     end
     game.fire = function(event, ...)
         for _, frame in ipairs(game.frames) do if frame.events[event] and frame.script then frame.script(frame, event, ...) end end

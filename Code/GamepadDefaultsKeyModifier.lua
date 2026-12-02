@@ -1,12 +1,12 @@
 -- GamepadDefaultsKeyModifier: gives the controller's top face button (Y on Xbox)
 -- something to do when you have no target. Settings sit in the game's
--- Options > AddOns > Gamepad Defaults Key Modifier, or /gpdk.
+-- Options > AddOns > Gamepad > Gamepad Defaults Key Modifier, or /gpdk.
 --
 -- Files, one job each:
 --   GamepadDefaultsKeyModifier.lua   saved settings, the settings page, events, /gpdk
 --   FaceTopButton.lua                binds Y, with no target, to the game's own binding for the chosen action
 --   YButtonIcon.lua                  shows the chosen action's icon on Y in place of the game's magnifier
-local ADDON_NAME = ...
+local ADDON_NAME, addonTable = ...
 
 local Modifier = {
     -- action: what Y does with no target (an ACTIONS id). Off by default: nothing
@@ -36,7 +36,7 @@ function Modifier.GetSettings()
     return settings
 end
 
--- Settings: Options > AddOns > Gamepad Defaults Key Modifier
+-- Settings: Options > AddOns > Gamepad > Gamepad Defaults Key Modifier
 
 local function sliderOptions()
     local options = Settings.CreateSliderOptions(0, #Modifier.ACTIONS - 1, 1)
@@ -54,7 +54,7 @@ end
 function Modifier.RegisterSettings()
     if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnSetting) then return end
     local settings = Modifier.GetSettings()
-    local category = Settings.RegisterVerticalLayoutCategory("Gamepad Defaults Key Modifier")
+    local category = addonTable.SettingsGroup.Register("Gamepad", "Gamepad Defaults Key Modifier")
     Modifier.category = category
 
     local setting = Settings.RegisterAddOnSetting(category, "GamepadDefaultsKeyModifier_action", "action", settings,
@@ -75,7 +75,6 @@ function Modifier.RegisterSettings()
         .. "• with a target: opens its menu\n"
         .. "• holding LT or RT, or in a vehicle: its skill\n"
         .. "• in combat")
-    Settings.RegisterAddOnCategory(category)
 end
 
 function Modifier.Open()

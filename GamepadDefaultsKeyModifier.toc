@@ -1,12 +1,13 @@
 ## Interface: 16001
 ## Title: Gamepad Defaults Key Modifier
-## Notes: Gives the controller's Y button something to do when you have no target: the quest log and map, or your bags. Settings in Options > AddOns > Gamepad Defaults Key Modifier, or /gpdk.
+## Notes: Gives the controller's Y button something to do when you have no target: the quest log and map, or your bags. Settings in Options > AddOns > Gamepad > Gamepad Defaults Key Modifier, or /gpdk.
 ## Author: Artisan
 ## Version: @project-version@
 ## SavedVariables: GamepadDefaultsKeyModifierDB
 ## Category: Unreleased Gamepad
 ## IconTexture: Interface\AddOns\GamepadDefaultsKeyModifier\Code\Media\icon-64.png
 
+Code/SettingsGroup.lua
 Code/GamepadDefaultsKeyModifier.lua
 Code/FaceTopButton.lua
 Code/YButtonIcon.lua

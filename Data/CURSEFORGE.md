@@ -30,7 +30,7 @@ Y stays the game's:
 
 Y shows the chosen action's icon while it does it. The windows open as the game's own, so they close without an "Interface action failed".
 
-Settings in Options > AddOns > Gamepad Defaults Key Modifier, or /gpdk.
+Settings in Options > AddOns > Gamepad > Gamepad Defaults Key Modifier, or /gpdk.
 
 A vanilla addon: it needs no other addon.
 

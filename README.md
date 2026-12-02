@@ -19,7 +19,7 @@ Y stays the game's:
 With no target, on the HUD's top bar, Y is bound to the game's own key binding
 for the action (Toggle Quest Log, Open All Bags), so the window opens as the
 game's own and closes without an "Interface action failed".
-Settings in **Options > AddOns > Gamepad Defaults Key Modifier**, or `/gpdk`.
+Settings in **Options > AddOns > Gamepad > Gamepad Defaults Key Modifier**, or `/gpdk`.
 
 ## License
 
