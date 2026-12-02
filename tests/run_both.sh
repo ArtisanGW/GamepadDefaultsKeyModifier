@@ -6,7 +6,8 @@
 set -eo pipefail   # a failing test run fails the script, even through tail
 cd "$(dirname "$0")/.."
 
-ELUNE="${ELUNE:-/var/home/artisan/Documents/Coding/WoW/elune/build/linux/bin/Release/lua5.1}"
+WOW_FOLDER="$(while [ ! -d External ] && [ "$PWD" != / ]; do cd ..; done; pwd)"
+ELUNE="${ELUNE:-$WOW_FOLDER/External/elune/build/linux/bin/Release/lua5.1}"
 
 echo "== LuaJIT"
 luajit tests/run.lua | tail -1
