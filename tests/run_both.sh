@@ -6,9 +6,9 @@
 set -eo pipefail   # a failing test run fails the script, even through tail
 cd "$(dirname "$0")/.."
 
-# The WoW folder is the closest parent folder that holds External/.
-WOW_FOLDER="$(while [ ! -d External ] && [ "$PWD" != / ]; do cd ..; done; pwd)"
-ELUNE="${ELUNE:-$WOW_FOLDER/External/elune/build/linux/bin/Release/lua5.1}"
+# The WoW folder is the closest parent folder that holds ThirdParty/.
+WOW_FOLDER="$(while [ ! -d ThirdParty ] && [ "$PWD" != / ]; do cd ..; done; pwd)"
+ELUNE="${ELUNE:-$WOW_FOLDER/ThirdParty/elune/build/linux/bin/Release/lua5.1}"
 
 echo "== LuaJIT"
 luajit tests/run.lua | tail -1
