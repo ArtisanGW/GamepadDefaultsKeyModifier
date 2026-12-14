@@ -1,6 +1,6 @@
--- Our addons of one .toc Category share one row in Options > AddOns, with an
--- Open button each; the first to load makes it. Register(group, page) replaces
--- RegisterVerticalLayoutCategory + RegisterAddOnCategory (shared global rows).
+-- Our addons of one system (.toc Category minus "Unreleased") share one row in
+-- Options > AddOns, with an Open button per addon. Register(system, title)
+-- replaces Settings.Register*Category; global ArtisanSettingsGroups is shared.
 
 local _, addonTable = ...
 
