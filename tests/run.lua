@@ -1,6 +1,4 @@
--- GamepadDefaultsKeyModifier against a fake game: a secure frame whose attribute
--- snippet runs as plain Lua, the target and combat state driver, the game's
--- controller binding manager and bars, combat, and the Settings API.
+-- Fake game: secure snippets run as plain Lua, fake state driver, bars, combat.
 -- From GamepadDefaultsKeyModifier:  luajit tests/run.lua
 -- GDKM_TEST="part of a name" runs only the tests whose name holds it.
 local failed, passed = 0, 0
@@ -16,7 +14,7 @@ end
 
 local game
 
--- A frame. A secure one runs its "_onattributechanged" snippet on each SetAttribute,
+-- A secure frame runs its "_onattributechanged" snippet on each SetAttribute,
 -- and refuses attribute changes in combat, as the game does for addon code.
 local function newFrame(template)
     local frame = { events = {}, attributes = {}, template = template, bindings = {} }
@@ -57,8 +55,8 @@ local function boot(options)
         if name then _G[name] = frame end
         return frame
     end
-    -- The state driver ("[combat][@target,exists] game; free"): secure code sets
-    -- "state-ybutton", in combat too.
+    -- The state driver "[combat][@target,exists] game; free": secure code
+    -- sets "state-ybutton", in combat too.
     game.driveState = function()
         if not game.driven then return end
         game.secureCall = true
@@ -107,7 +105,7 @@ local function boot(options)
     function button:CreateTexture() game.actionIcon = newTexture(); return game.actionIcon end
     function button:CreateMaskTexture() return newTexture() end
     function button:IsForbidden() return false end
-    -- Its bars: the one under the face buttons changes with LT and RT (PageUnit.lua).
+    -- The bar under the face buttons changes with LT and RT (PageUnit.lua).
     game.topBar, game.leftBar = { Right = { ActionButton2 = button } }, {}
     local pageUnit = { actionBars = { topBar = game.topBar, leftBar = game.leftBar }, activeBar = game.topBar }
     function pageUnit:GetActiveBar() return self.activeBar end
@@ -166,7 +164,7 @@ local function setCombat(inCombat)
     game.driveState()
     game.fire(inCombat and "PLAYER_REGEN_DISABLED" or "PLAYER_REGEN_ENABLED")
 end
--- The game puts another bar under the face buttons (LT or RT held), or the top one back.
+-- Another bar under the face buttons (LT or RT held), or the top one back.
 local function setActiveBar(bar)
     game.pageUnit:SetActiveActionBar(bar)
 end

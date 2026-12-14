@@ -1,16 +1,10 @@
--- GamepadDefaultsKeyModifier: gives the controller's top face button (Y on Xbox)
--- something to do when you have no target. Settings sit in the game's
--- Options > AddOns > Gamepad > Gamepad Defaults Key Modifier, or /gpdk.
---
--- Files, one job each:
---   GamepadDefaultsKeyModifier.lua   saved settings, the settings page, events, /gpdk
---   FaceTopButton.lua                binds Y, with no target, to the game's own binding for the chosen action
---   YButtonIcon.lua                  shows the chosen action's icon on Y in place of the game's magnifier
+-- Gives the controller's top face button (Y on Xbox) an action with no target.
+-- This file: settings, events, /gpdk. FaceTopButton.lua binds Y to the game's
+-- own binding; YButtonIcon.lua shows the action's icon on Y.
 local ADDON_NAME, addonTable = ...
 
 local Modifier = {
-    -- action: what Y does with no target (an ACTIONS id). Off by default: nothing
-    -- changes until the player picks one.
+    -- action: what Y does with no target (an ACTIONS id). Off by default.
     DEFAULTS = { action = 0 },
     ACTIONS = {
         { id = 0, label = "Off" },
@@ -97,7 +91,7 @@ eventFrame:SetScript("OnEvent", function(_, event, loadedAddonName)
         Modifier.GetSettings()
         pcall(Modifier.RegisterSettings)
     elseif event == "PLAYER_LOGIN" then
-        -- A secure frame can't be made in combat (a reload mid-fight): after it, then.
+        -- No secure frame can be made in combat (a reload mid-fight).
         if not InCombatLockdown() then
             Modifier.FaceTopButton.Start()
             Modifier.YButtonIcon.Start()

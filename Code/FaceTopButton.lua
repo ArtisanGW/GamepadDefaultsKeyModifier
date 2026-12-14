@@ -1,45 +1,17 @@
--- The controller's top face button (Y on Xbox) with no target.
---
--- On the controller UI, Y is the game's own "inspect" button on its main action
--- bar (forever branch: Blizzard_GamepadActionBars/MainActionBarFrame.lua:562-577).
--- With a target, its release opens the target's menu; with none, it does nothing.
---
--- With no target, on the HUD (no window open), this binds Y to one of the game's
--- own key bindings instead: TOGGLEQUESTLOG or OPENALLBAGS (Bindings_Standard.xml).
--- Only while the game's top bar is the one under the face buttons: that's the bar
--- where Y is the inspect button. Holding LT or RT (or both), a vehicle's bar, or
--- another bar the game puts in its place (PageUnit.lua: ActionBarModKeyDownStateCheck)
--- has a skill on Y, so Y stays the game's there (GAMEPADACTIONBUTTON6, Bindings.xml).
--- The game's binding code then opens the window, so it opens as the game's own.
--- Opening it from addon code (a hook after the game's click) tainted the window,
--- and closing it then failed with "Interface action failed" (2026-11-24).
---
--- The binding sits on a secure frame of its own and is set by secure code:
--- • a state driver clears it as soon as you have a target, in combat too, so Y
---   opens the target's menu again
--- • the same state driver clears it for the whole fight: in combat, addon code
---   can't change it when you press LT or RT, and secure code can't see them
---   (no IsKeyDown in RestrictedEnvironment.lua), so Y stays the game's on every bar
--- • a post-hook on the game's SetActiveActionBar (PageUnit.lua) sets it again, or
---   clears it, each time the game changes the bar under the face buttons
--- • the game re-sets its own controller keys when a window opens or closes
---   (InputBindingManager.lua: AddBindingSet, RemoveSet, ClearBindings); a
---   post-hook on each sets the binding again after it, so it's the newest on Y,
---   or clears it while a window is open, so Y stays the game's there
--- Never a listener in the game's own list (BindToCoreBindingActive): the game
--- calls those while it opens a window, and addon code there tainted it (an
--- error on pressing Y with the window open, 2026-11-24).
+-- Y with no target on the HUD runs a game binding (quest log or bags), so the
+-- window opens as the game's own: opening it from addon code tainted it.
+-- Never a BindToCoreBindingActive listener: the game calls it in a window open.
 local Modifier = _G.GamepadDefaultsKeyModifier
 
 local FaceTopButton = {
     Y_KEY = GAMEPAD_FACE_TOP or "PAD4",
-    -- The game's key binding for each setting (Modifier.ACTIONS ids); Off binds nothing.
+    -- Game binding per Modifier.ACTIONS id; Off binds nothing.
     BINDING_FOR_ACTION = { [1] = "TOGGLEQUESTLOG", [2] = "OPENALLBAGS" },
 }
 Modifier.FaceTopButton = FaceTopButton
 
 local bindingFrame                  -- the secure frame that holds the Y binding
-local attributesAfterCombat = {}    -- attribute name -> value, set once combat ends
+local attributesAfterCombat = {}    -- name -> value, set once combat ends
 
 -- Runs in the game's secure environment each time an attribute of bindingFrame
 -- changes; the game passes the changed attribute's name as `name`.
@@ -100,7 +72,7 @@ function FaceTopButton.HudShown()
     return bindingManager == nil or bindingManager:IsOnlyCoreBindingSetActive() == true
 end
 
--- The game's set of controller bars (PageUnit.lua), or nil without the controller UI.
+-- The game's controller bars (PageUnit.lua), or nil without the controller UI.
 function FaceTopButton.GamePageUnit()
     local mainBar = _G.GamepadMainActionBarFrame
     local pageUnit = type(mainBar) == "table" and mainBar.PageUnit
@@ -110,9 +82,9 @@ function FaceTopButton.GamePageUnit()
     return pageUnit
 end
 
--- True when the bar under the face buttons is the game's top bar, where Y is the
--- inspect button: no LT or RT held, no other bar in its place. Before the game
--- picked one, and without the controller UI's bars, the top bar is taken as active.
+-- Only on the top bar is Y the inspect button: LT, RT or a vehicle bar put a
+-- skill on Y. Before the game picks a bar, or without the controller UI, the
+-- top bar is taken as active.
 function FaceTopButton.TopBarActive()
     local pageUnit = FaceTopButton.GamePageUnit()
     if not pageUnit then return true end
@@ -124,7 +96,7 @@ local function afterActiveBarChanged()
     setAttributeWhenAllowed("top-bar-active", FaceTopButton.TopBarActive())
 end
 
--- After the game changed its keys: on the HUD, the Y binding is set again after them.
+-- On the HUD, set the Y binding again so it is the newest on Y.
 local function afterGameKeysChanged()
     local shown = FaceTopButton.HudShown()
     setAttributeWhenAllowed("hud-shown", shown)
@@ -133,10 +105,10 @@ local function afterGameKeysChanged()
     end
 end
 
--- The game's methods that change its controller keys (InputBindingManager.lua).
+-- The game re-sets its controller keys with these as a window opens or closes.
 FaceTopButton.GAME_KEY_METHODS = { "AddBindingSet", "RemoveSet", "ClearBindings" }
 
--- Runs afterChange after each of them (a post-hook). YButtonIcon.lua uses it too.
+-- Post-hooks afterChange on each. YButtonIcon.lua uses it too.
 function FaceTopButton.HookGameKeyChanges(afterChange)
     local bindingManager = FaceTopButton.GameBindingManager()
     if not bindingManager then return end
@@ -164,7 +136,7 @@ function FaceTopButton.Start()
     bindingFrame:SetAttribute("top-bar-active", FaceTopButton.TopBarActive())
     bindingFrame:SetAttribute("binding-command", bindingForChosenAction())
     bindingFrame:SetAttribute("_onattributechanged", UPDATE_BINDING_SNIPPET)
-    -- Secure code sets "state-ybutton", in combat too: "game" with a target or in combat.
+    -- "game" with a target, or all fight: secure code can't see LT or RT held.
     RegisterStateDriver(bindingFrame, "ybutton", "[combat][@target,exists] game; free")
     FaceTopButton.HookGameKeyChanges(afterGameKeysChanged)
     FaceTopButton.HookActiveBarChanges(afterActiveBarChanged)
